@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>😈 Troll 😈</title>
+  <style>
+    body{
+      margin:0;
+      height:100vh;
+      background: radial-gradient(circle at top, #ff0000, #000000 60%);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      font-family: Impact, Arial Black, sans-serif;
+      overflow:hidden;
+    }
+    h1{
+      color:#fff;
+      font-size:8vw;
+      text-align:center;
+      text-shadow: 6px 6px 0 #000;
+      animation: shake 0.6s infinite, glow 1s infinite alternate;
+      padding: 0 16px;
+    }
+    @keyframes shake{
+      0%{transform:translate(0,0) rotate(0deg)}
+      25%{transform:translate(6px,-6px) rotate(1deg)}
+      50%{transform:translate(-6px,6px) rotate(-1deg)}
+      75%{transform:translate(6px,6px) rotate(1deg)}
+      100%{transform:translate(0,0) rotate(0deg)}
+    }
+    @keyframes glow{
+      from{filter: drop-shadow(0 0 0px #ff0)}
+      to{filter: drop-shadow(0 0 18px #ff0)}
+    }
+
+    .btn {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      background: #fff;
+      color: #000;
+      box-shadow: 0 10px 0 #000;
+      transition: transform .05s;
+    }
+    .btn:active { transform: translateY(4px); box-shadow: 0 6px 0 #000; }
+
+    .hint{
+      margin-top:10px;
+      color:rgba(255,255,255,.8);
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      text-align:center;
+      max-width: 520px;
+      padding: 0 16px;
+    }
+
+    /* emojis qui tombent */
+    .emoji{
+      position:fixed;
+      top:-40px;
+      font-size:28px;
+      animation: fall linear forwards;
+      opacity:.95;
+      pointer-events:none;
+    }
+    @keyframes fall{
+      to{ transform: translateY(110vh) rotate(360deg); opacity: .2; }
+    }
+  </style>
+</head>
+<body>
+  <h1 id="msg">KEVIN MANGE MON PAFF</h1>
+
+  <button class="btn" id="playBtn">🔊 LANCER LE SON</button>
+  <div class="hint">
+    Astuce : tu peux changer le texte avec <b>?msg=ton+message</b> dans l’URL.<br/>
+    Exemple : <b>?msg=KEVIN+EST+TROP+CHAUD</b>
+  </div>
+
+  <!-- Audio -->
+  <audio id="audio" loop preload="auto">
+    <!-- Mets un fichier troll.mp3 dans le repo, ou remplace le nom ici -->
+    <source src="troll.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    // Message via URL ?msg=
+    const params = new URLSearchParams(window.location.search);
+    const msg = params.get("msg");
+    if (msg) document.getElementById("msg").textContent = msg.toUpperCase();
+
+    // Emojis pluie
+    const emojis = ["💀","😂","🔥","😈","🤡","🚨","🍟","🎺"];
+    setInterval(() => {
+      const e = document.createElement("div");
+      e.className = "emoji";
+      e.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      e.style.left = Math.random() * 100 + "vw";
+      e.style.animationDuration = (2 + Math.random()*3) + "s";
+      document.body.appendChild(e);
+      setTimeout(() => e.remove(), 6000);
+    }, 180);
+
+    // Musique
+    const audio = document.getElementById("audio");
+    const btn = document.getElementById("playBtn");
+
+    async function startAudio(){
+      try{
+        await audio.play();
+        btn.textContent = "✅ SON ACTIVÉ";
+      }catch(err){
+        btn.textContent = "❌ Clique encore (navigateur bloque)";
+      }
+    }
+
+    btn.addEventListener("click", startAudio);
+
+    // tente autoplay au chargement (parfois bloqué)
+    window.addEventListener("load", startAudio);
+  </script>
+</body>
+</html>
